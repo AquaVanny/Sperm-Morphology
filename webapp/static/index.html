@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sperm Morphology Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="background-animation">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1>Sperm Morphology AI</h1>
+            <p>Upload a microscopic image to predict morphology type.</p>
+        </header>
+
+        <div class="upload-container">
+            <div class="upload-box" id="drop-area">
+                <input type="file" id="file-input" accept="image/*" hidden>
+                <div class="upload-content">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" class="upload-icon">
+                        <path d="M12 4V16M12 4L8 8M12 4L16 8M4 20H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h3>Drag & Drop your image here</h3>
+                    <p>or <button type="button" class="browse-btn" onclick="document.getElementById('file-input').click()">Browse files</button></p>
+                </div>
+                <!-- Preview Image container -->
+                <img id="image-preview" src="" alt="Image Preview">
+            </div>
+            
+            <button id="analyze-btn" class="action-btn" disabled>
+                <span>Analyze Morphology</span>
+            </button>
+        </div>
+
+        <div id="loading" class="loading-state hidden">
+            <div class="spinner"></div>
+            <p>Running ResNet50 model...</p>
+        </div>
+
+        <div id="results" class="results-container hidden">
+            <h2>Analysis Result</h2>
+            <div class="prediction-highlight" id="main-prediction">Normal Sperm</div>
+            
+            <div class="confidence-wrapper">
+                <div class="confidence-bar">
+                    <div class="confidence-fill" id="main-confidence-fill"></div>
+                </div>
+                <p class="confidence-text">Confidence: <span id="main-confidence-text">0%</span></p>
+            </div>
+
+            <div class="details-section">
+                <h3>Detailed Probabilities</h3>
+                <ul id="prob-list" class="prob-list">
+                    <!-- Dynamic Items injected here -->
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

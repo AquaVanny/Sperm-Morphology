@@ -1,0 +1,6 @@
+/SMIDS/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+best_sperm_morphology_model.pth
