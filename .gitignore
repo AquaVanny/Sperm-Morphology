@@ -1,6 +1,12 @@
-/SMIDS/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.so
+
+venv/
+env/
 .env
-.DS_Store
-best_sperm_morphology_model.pth
+
+webapp/morphology.db
+webapp/error.txt
+webapp/static/saved_scans/

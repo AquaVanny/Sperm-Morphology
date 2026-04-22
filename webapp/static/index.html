@@ -1,69 +1,232 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sperm Morphology Analysis</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>Zygoscan AI Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
+    <!-- Ionicons for modern medical icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </head>
 <body>
-    <!-- Animated background -->
-    <div class="background-animation">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-    </div>
 
-    <main class="container">
-        <header>
-            <h1>Sperm Morphology AI</h1>
-            <p>Upload a microscopic image to predict morphology type.</p>
-        </header>
-
-        <div class="upload-container">
-            <div class="upload-box" id="drop-area">
-                <input type="file" id="file-input" accept="image/*" hidden>
-                <div class="upload-content">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" class="upload-icon">
-                        <path d="M12 4V16M12 4L8 8M12 4L16 8M4 20H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <h3>Drag & Drop your image here</h3>
-                    <p>or <button type="button" class="browse-btn" onclick="document.getElementById('file-input').click()">Browse files</button></p>
-                </div>
-                <!-- Preview Image container -->
-                <img id="image-preview" src="" alt="Image Preview">
+    <!-- Login Auth Container -->
+    <main class="login-wrapper" id="login-container">
+        <div class="login-card">
+            <div class="logo-header">
+                <ion-icon name="medkit-outline"></ion-icon>
+                <h1>Zygoscan Portal</h1>
             </div>
-            
-            <button id="analyze-btn" class="action-btn" disabled>
-                <span>Analyze Morphology</span>
-            </button>
-        </div>
-
-        <div id="loading" class="loading-state hidden">
-            <div class="spinner"></div>
-            <p>Running ResNet50 model...</p>
-        </div>
-
-        <div id="results" class="results-container hidden">
-            <h2>Analysis Result</h2>
-            <div class="prediction-highlight" id="main-prediction">Normal Sperm</div>
-            
-            <div class="confidence-wrapper">
-                <div class="confidence-bar">
-                    <div class="confidence-fill" id="main-confidence-fill"></div>
-                </div>
-                <p class="confidence-text">Confidence: <span id="main-confidence-text">0%</span></p>
-            </div>
-
-            <div class="details-section">
-                <h3>Detailed Probabilities</h3>
-                <ul id="prob-list" class="prob-list">
-                    <!-- Dynamic Items injected here -->
-                </ul>
-            </div>
+            <p>Please authenticate to access the Zygoscan Database.</p>
+            <input type="text" id="username" class="auth-input" placeholder="Username (admin / doctor)">
+            <input type="password" id="password" class="auth-input" placeholder="Password (admin / doctor123)">
+            <button id="login-btn" class="action-btn primary-btn">Sign In To Portal</button>
+            <p id="login-error" class="error-text hidden">Invalid credentials. Please try again.</p>
         </div>
     </main>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-wrapper hidden" id="dashboard-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <ion-icon name="medkit"></ion-icon>
+                <h2>Zygoscan</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="upload-tab">
+                    <ion-icon name="scan-outline"></ion-icon> New Scan
+                </li>
+                <li data-tab="history-tab" id="nav-history">
+                    <ion-icon name="time-outline"></ion-icon> Past Analyses
+                </li>
+                <li data-tab="patients-tab" id="nav-patients">
+                    <ion-icon name="people-outline"></ion-icon> Patient Directory
+                </li>
+                <li data-tab="admin-tab" id="nav-admin" class="hidden">
+                    <ion-icon name="shield-outline"></ion-icon> Admin Panel
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="logout-btn">
+                    <ion-icon name="log-out-outline"></ion-icon> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            
+            <!-- Upload & Analyze Tab -->
+            <section id="upload-tab" class="tab-content active-tab">
+                <header class="page-header">
+                    <h1>Initiate New Morphology Scan</h1>
+                    <p>Upload .jpg, .png, or .zip files containing microscopic samples.</p>
+                </header>
+
+                <div class="upload-container">
+                    <div class="input-group">
+                        <label for="patient-id">Patient Identifier (Required)</label>
+                        <input type="text" id="patient-id" class="form-input" placeholder="e.g. PT-1002">
+                    </div>
+
+                    <div class="upload-box" id="drop-area">
+                        <input type="file" id="file-input" accept="image/*,application/zip" multiple hidden>
+                        <div class="upload-content">
+                            <ion-icon name="cloud-upload-outline" class="upload-icon"></ion-icon>
+                            <h3>Drag & Drop Images or ZIP file</h3>
+                            <p>or <span class="browse-link" onclick="document.getElementById('file-input').click()">Browse files</span></p>
+                        </div>
+                        <div id="preview-grid" class="preview-grid hidden"></div>
+                    </div>
+                    
+                    <button id="analyze-btn" class="action-btn primary-btn btn-large" disabled>
+                        <ion-icon name="pulse-outline"></ion-icon> Process with Neural Network
+                    </button>
+                </div>
+
+                <div id="loading" class="loading-state hidden">
+                    <div class="spinner"></div>
+                    <p>Running ResNet50 Diagnostics & Generating Grad-CAM Heatmaps...</p>
+                </div>
+
+                <div id="results" class="results-container hidden">
+                    <div class="results-header">
+                        <h2>Batch Analysis Summary</h2>
+                        <button id="export-btn" class="export-btn">
+                            <ion-icon name="download-outline"></ion-icon> Export CSV
+                        </button>
+                    </div>
+                    
+                    <div class="summary-stats" id="summary-stats">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <div class="batch-results-list" id="batch-results-list">
+                        <!-- Dynamic cards injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Past Analyses Tab -->
+            <section id="history-tab" class="tab-content hidden">
+                <header class="page-header">
+                    <h1>Past Analyses Log</h1>
+                    <p>Review previously processed patient samples and AI heatmaps.</p>
+                    <button class="action-btn outline-btn" id="refresh-analyses-btn" style="width: auto; margin-top: 1rem;"><ion-icon name="refresh"></ion-icon> Refresh Data</button>
+                </header>
+                <div class="data-table-container">
+                    <table class="clinical-table">
+                        <thead>
+                            <tr>
+                                <th>Date / Time</th>
+                                <th>Patient ID</th>
+                                <th>Sample ID</th>
+                                <th>Images Scanned</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analyses-table-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Patient Directory Tab -->
+            <section id="patients-tab" class="tab-content hidden">
+                <header class="page-header">
+                    <h1>Patient Directory</h1>
+                    <p>Manage tracked patients and view total accumulated samples.</p>
+                    <button class="action-btn outline-btn" id="refresh-patients-btn" style="width: auto; margin-top: 1rem;"><ion-icon name="refresh"></ion-icon> Refresh Data</button>
+                </header>
+                <div class="data-table-container">
+                    <table class="clinical-table">
+                        <thead>
+                            <tr>
+                                <th>System ID</th>
+                                <th>Patient Identifier</th>
+                                <th>Registered Date</th>
+                                <th>Total Scans</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patients-table-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Admin Panel Tab -->
+            <section id="admin-tab" class="tab-content hidden">
+                <header class="page-header">
+                    <h1>User Management</h1>
+                    <p>Register new system users with varying access roles.</p>
+                </header>
+                <div class="upload-container">
+                    <div class="input-group">
+                        <label>New Username</label>
+                        <input type="text" id="new-username" class="form-input" placeholder="e.g. dr_smith">
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="new-password" class="form-input" placeholder="Secure Password">
+                    </div>
+                    <div class="input-group">
+                        <label>Role</label>
+                        <select id="new-role" class="form-input">
+                            <option value="user">Doctor / Standard User</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <button id="create-user-btn" class="action-btn primary-btn btn-large">
+                        <ion-icon name="person-add-outline"></ion-icon> Register New User
+                    </button>
+                    <p id="create-user-msg" style="margin-top: 1rem; text-align:center; font-weight:500;"></p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Patient History Modal -->
+    <div id="patient-history-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Patient History: <span id="ph-patient-id" style="color: var(--primary-color);"></span></h2>
+                <span class="close-modal" onclick="this.closest('.modal').classList.add('hidden')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="data-table-container">
+                    <table class="clinical-table">
+                        <thead>
+                            <tr>
+                                <th>Scan Date</th>
+                                <th>Scan ID</th>
+                                <th>Total Frames</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ph-table-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for viewing historical details -->
+    <div id="details-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Analysis Details</h2>
+                <span class="close-modal" onclick="this.closest('.modal').classList.add('hidden')">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
 
     <script src="/static/script.js"></script>
 </body>
